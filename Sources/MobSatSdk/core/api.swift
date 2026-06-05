@@ -23,3 +23,47 @@
 //
 
 import Foundation
+import os.log
+
+public class MobSatApi: @unchecked Sendable {
+    /// - Singlenton Patron
+    /// - Logger Debug
+    /// - Response
+    public static let shared = MobSatApi()
+    private let response = NetWork.shared
+    private let logger = Logger()
+
+    // MARK: - Recharge
+
+    public func makeRecharge(product_id: Int, phone: String, email: String, status: StatusResp, order_id: String, api_order_id: String, product: String, destination_amount: Int, destination_currency: String, price_charged: Double, currency: String, balance_remaining: Int, completion: @escaping (Result<RechargeResp, NetWorkError>) -> Void) async {
+        /// - Params
+        let params = RechargeRequest(
+            product_id: product_id,
+            phone: phone,
+            email: email,
+            status: status,
+            order_id: order_id,
+            api_order_id: api_order_id,
+            product: product,
+            destination_amount: destination_amount,
+            destination_currency: destination_currency,
+            price_charged: price_charged,
+            currency: currency,
+            balance_remaining: balance_remaining
+        ).jsonString()!
+
+        /// - Router
+        let router = Routers.recharge(params: params)
+        /// - Send Response
+        await response.sendResponse(router: router, type: RechargeResp.self) { [self] result in
+            switch result {
+                case let .success(model):
+                    completion(.success(model))
+                    logger.debug("✅ DEBUG: JSON RESPONSE SUCCESS \(model)")
+                case let .failure(error):
+                    completion(.failure(NetWorkError.jsonFailure(msg: "❌ DEBUG: JSON FAILURE RESPONSE \(error.localizedDescription)")))
+                    logger.error("❌ DEBUG: JSON RESPONSE FAILURE \(NetWorkError.jsonFailure(msg: error.localizedDescription))")
+            }
+        }
+    }
+}

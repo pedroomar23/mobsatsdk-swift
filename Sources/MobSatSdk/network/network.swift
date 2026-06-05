@@ -25,6 +25,8 @@
 import Foundation
 import os.log
 
+// MARK: - NetWork
+
 class NetWork: @unchecked Sendable {
     /// - Singlenton patron
     /// - Console Degug
@@ -37,20 +39,20 @@ class NetWork: @unchecked Sendable {
         configuration.timeoutIntervalForRequest = 10
         return URLSession(configuration: configuration)
     }()
-    
-    func response<T: Codable>(router: Routers, type: T.Type, completion: @escaping (Result<T, Error>) -> Void) async {
+
+    func sendResponse<T: Codable>(router: Routers, type: T.Type, completion: @escaping (Result<T, Error>) -> Void) async {
         do {
             let (data, response) = try await session.data(for: router.urlRequest())
-            
+
             if let httpResponse = response as? HTTPURLResponse {
                 logger.debug("✅ DEBUG: STATUS RESPONSE SUCCESS \(httpResponse.statusCode)")
-                
+
                 if let jsonData = String(data: data, encoding: .utf8) {
                     logger.debug("✅ DEBUG: SERVER RESPONSE SUCCESS \(jsonData)")
                 } else {
                     logger.error("❌ DEBUG: SERVER RESPONSE FAILURE")
                 }
-                
+
                 switch httpResponse.statusCode {
                 case 200:
                     let t = try JSONDecoder().decode(T.self, from: data)
@@ -71,4 +73,9 @@ class NetWork: @unchecked Sendable {
     }
 }
 
+// MARK: - NetWork Failure
 
+public enum NetWorkError: Error, Sendable {
+    case jsonFailure(msg: String)
+    case serverFailure(statusCode: Int)
+}

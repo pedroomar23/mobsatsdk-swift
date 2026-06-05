@@ -38,8 +38,8 @@ enum Routers: Sendable {
     /// - Products
     case productsId
     /// - Recarge
-    case recharge
-    
+    case recharge(params: String)
+
     /// - URL
     private var url: URL {
         return URL(string: Routers.urlApi + path)!
@@ -74,7 +74,7 @@ enum Routers: Sendable {
         case .country: return nil
         case .operador: return nil
         case .productsId: return nil
-        case .recharge: return nil
+        case .recharge(let params): return params.data(using: .utf8)
         }
     }
     /// - URL Request Protocol
