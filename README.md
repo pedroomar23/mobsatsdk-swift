@@ -16,11 +16,29 @@
 ## 🌐 Description 
 `MobSatSdk` is a sdk write in Swift that work with the [MobSat](https://recharges.mob-sat.com/docs/api#/operations/v1.api.makeRecharge) API.
 ## ⚡️ Documentation 
+`MobSatSdk` have a excelent documentation in [Docs](https://github.com/pedroomar23/mobsatsdk-swift/blob/main/Docs/docs.md)
 ## 😃 Use 
-## 📱 Examples 
+```swift 
+import MobSatSdk
+
+final class MobSatRequest: ObservableObject{
+    let mobsatApi = MobSatApi.shared 
+
+    func recharge() async {
+        await mobsatApi.recharge(product_id: 0, phone: "phone", email: "email", status: "status", order_id: "order_id", api_order_id: "api_order_id", product: "product", destination_amount: 0, destination_currency: "destination_curreny", price_charged: 0.0, currency: "curreny", balance_remaining: 0) { result in 
+            switch result {
+            case let .success(model):
+                print("DEBUG: RECHARGE SUCCESS \(model)")
+            case .failure(let error):
+                print("DEBUG: RECHARGE FAILURE \(error.localizedDescription)")
+            }
+        }
+    }
+}
+```
 ## 🤝 Contributions
+If you are Developer, you've contributed with the sdk, please go to [Contributing](https://github.com/pedroomar23/mobsatsdk-swift/blob/main/Contributing.md) to learn how to contribute. 
 ## 👨‍💻 Developed By 
 - 📱 Telegram: https://t.me/pedroomar23
 - 📩 Email: pocl9812@gmail.com
 - 🌐 WebSite: https://pedroomar23.github.io
-
